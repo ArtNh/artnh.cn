@@ -442,7 +442,7 @@ window.BLOG_POSTS = [
 
 <h2>07 · 工程化与交付</h2>
 <p>远程覆盖前先用 API 把旧版 9 个文件完整备份到项目外并记下回滚锚点。推送脚本做三件安全约束：token 只走环境变量不落盘、推送前 lease 校验远程 HEAD 未变、新 commit 以旧 HEAD 为 parent 做 fast-forward。之后补齐 README、推送与回滚手册、详细变更档案、四个社区规范文件，并把仓库描述补上。</p>
-<p>许可上有个取舍：LICENSE 保持纯 MIT 让 GitHub 正确识别；文章文字、手绘插画、封面与图片素材的版权例外声明放在 README 和贡献指南里，不写进 LICENSE 以免识别降级。</p>
+<p>许可上先挂过 MIT，为了让 GitHub 正确识别；后来撤了下来。原因很直接：这个站的价值不在代码写得多巧，而在视觉系统与文字本身，MIT 等于把整套外观连同写作一起送出去。现在 <code>LICENSE</code> 改为专有许可——保留所有权利，只放行三件事：浏览、个人学习性阅读源码、带署名的链接引用。仓库依然公开可读，但读和用是两件事。</p>
 
 <h2>08 · 验收数据</h2>
 <pre>语法    posts.js / 内联 JS 零错误，CSS 花括号平衡
@@ -821,7 +821,7 @@ Successfully connected to Blender on startup</code></pre>
 <pre><code>mcp-for-blender</code></pre>
 <p><strong>工作目录</strong></p>
 <p>例如：</p>
-<pre><code>C:\\Administrator\\Documents\\Codex</code></pre>
+<pre><code>C:\\Users\\你的用户名\\Documents\\Codex</code></pre>
 <h2>7. MCP 配置完成后的状态</h2>
 <p>正确配置：</p>
 <pre><code>启动命令:

@@ -1,21 +1,63 @@
-MIT License
+ARTNH.CN 专有许可协议 / Proprietary License
 
-Copyright (c) 2026 ArtNh (CUI JIN-LIN)
+Copyright (c) 2026 ArtNh (CUI JIN-LIN). All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+────────────────────────────────────────────────────────────
+【中文】
+────────────────────────────────────────────────────────────
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+本仓库（github.com/ArtNh/artnh.cn）及其全部内容均为著作权人 ArtNh（CUI JIN-LIN）
+的专有财产，保留所有权利。此范围包括但不限于：
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+  · 源代码：index.html、theme.css、posts.js、404.html、favicon.svg、tools/ 及其他脚本
+  · 文字内容：全部文章正文、标题、摘要与文案
+  · 视觉素材：手绘插画、封面图案、SVG 图形、favicon 设计
+  · 图片与其他资源：assets/ 内配图及仓库内所有媒体文件
+
+未经著作权人事先书面许可，任何人不得以任何目的复制、转载、镜像托管、修改、
+改写、分发、再许可、出版、出售，或基于上述内容创作衍生作品——无论全部或部分。
+
+允许的行为（无需授权）：
+  1. 在浏览器中正常访问本站及其页面；
+  2. 为个人学习目的阅读公开源码；
+  3. 引用本站文章时以链接形式指向原文，并注明作者与出处。
+
+除上述三项外，一切使用均需获得明确授权。未获授权即使用，视为侵权。
+
+────────────────────────────────────────────────────────────
+【English】
+────────────────────────────────────────────────────────────
+
+All rights reserved. This repository (github.com/ArtNh/artnh.cn) and its entire
+contents are the exclusive property of the copyright holder, ArtNh (CUI JIN-LIN).
+This includes, but is not limited to: all source code, article text, hand-drawn
+illustrations, cover artwork, SVG graphics, images and other media assets.
+
+No permission is granted to copy, reproduce, mirror-host, modify, adapt,
+distribute, sublicense, publish, sell, or create derivative works from any part
+of this repository, in whole or in part, for any purpose, without prior written
+permission from the copyright holder.
+
+Permitted without authorization:
+  1. Viewing the site and its pages in a normal browser;
+  2. Reading the public source code for personal learning purposes;
+  3. Linking to an original article with attribution to the author.
+
+Any use beyond the three items above requires explicit authorization.
+
+────────────────────────────────────────────────────────────
+【免责 / Disclaimer】
+────────────────────────────────────────────────────────────
+
+本站内容按「现状」提供，不附带任何明示或暗示的担保，包括但不限于适销性、
+特定用途适用性与非侵权担保。因使用或无法使用本仓库内容而产生的任何直接或
+间接损失，著作权人不承担任何责任。
+
+The contents are provided "AS IS", without warranty of any kind, express or
+implied. In no event shall the copyright holder be liable for any claim, damages
+or other liability arising from, out of, or in connection with the contents.
+
+第三方素材说明：1000104636.jpg 为 NASA 公开的生日星空图，用于门扉彩蛋
+「带张星空走」，其权利归原始发布方所有。
+
+联系 / Contact: https://github.com/ArtNh

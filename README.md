@@ -58,7 +58,7 @@
 | `PUSH_GUIDE.md` | 完整推送 / 覆盖 / 回滚说明与变更台账 |
 | `CODE_OF_CONDUCT.md` | 社区行为准则 |
 | `CONTRIBUTING.md` | 贡献指南（项目约定 / 加文章 / 命名规则 / PR 流程） |
-| `LICENSE` | MIT 代码许可（内容版权说明见文末） |
+| `LICENSE` | 专有许可 · 保留所有权利（详见文件） |
 
 ## 🚀 快速开始
 
@@ -111,9 +111,9 @@ python -m http.server 8000
 | `README.md` | 项目介绍（本文件） |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | 行为准则 · 让讨论保持友好 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 贡献指南 · 项目约定、加文章、命名规则、PR 流程 |
-| [`LICENSE`](LICENSE) | 代码按 MIT 授权 |
+| [`LICENSE`](LICENSE) | 专有许可 · 保留所有权利 |
 
-**代码开源，内容保留版权**：`index.html` / `theme.css` / `posts.js` 等代码按 MIT 授权；站内的**文章文字、手绘插画、封面图案与图片素材**不在 MIT 范围内，版权归作者所有，未经许可请勿转载或商用。`1000104636.jpg` 为 NASA 生日星空图，用于门扉彩蛋「带张星空走」。
+**全部内容保留所有权利**：`index.html` / `theme.css` / `posts.js` 等源码、站内**文章文字、手绘插画、封面图案与图片素材**均归作者 ArtNh 所有，按 [`LICENSE`](LICENSE) 的专有许可保留全部权利——未经书面许可，请勿转载、镜像、复用、二次分发或商用。仓库公开可读，但**可读不等于可用**：公开源码仅供个人学习性阅读。`1000104636.jpg` 为 NASA 生日星空图，用于门扉彩蛋「带张星空走」，权利归原始发布方。
 
 动手改站点前请先读一遍 `CONTRIBUTING.md` 的「项目约定」—— 尤其是「手绘只作用于图形与插画、不改文字字体」和「不引入框架与构建工具」。
 
@@ -126,4 +126,4 @@ python -m http.server 8000
 
 ---
 
-© 2026 ARTNH · CUI JIN-LIN · 代码 MIT / 内容版权保留
+© 2026 ARTNH · CUI JIN-LIN · 保留所有权利
