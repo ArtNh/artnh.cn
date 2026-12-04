@@ -26,7 +26,7 @@ window.BLOG_META = {
     /* 亮色撞色色板：与 theme.css 的 --blue/--pink/--violet/--mint/--orange 对应 */
     categories: [
         { id: 'all',         label: '全部',   en: 'ALL',         color: '#1B1830' },
-        { id: 'works',       label: '作品',   en: 'WORKS',       color: '#FF5D8F' },
+        { id: 'works',       label: '案例',   en: 'CASE',        color: '#FF5D8F' },
         { id: 'notes',       label: '笔记',   en: 'NOTES',       color: '#3B4EFF' },
         { id: 'tutorials',   label: '教程',   en: 'TUTORIALS',   color: '#8B5CF6' },
         { id: 'inspiration', label: '素材',   en: 'INSPIRATION', color: '#2FD6A6' },

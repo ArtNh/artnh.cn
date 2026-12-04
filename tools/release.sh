@@ -129,8 +129,8 @@ has_changed() { printf '%s\n' "$CHANGED_LIST" | grep -qxF "$1"; }
 
 bump_one() {
   local asset="$1" mode="$2" cur new
-  cur=$(grep -oE "${asset//./\\.}\\?v=[A-Za-z0-9]+" index.html | head -1 | sed 's/.*?v=//')
-  [ -z "$cur" ] && { warn "index.html 里没找到 $asset 的 ?v=，跳过"; return 0; }
+  cur=$(grep -hoE "${asset//./\\.}\\?v=[A-Za-z0-9]+" index.html archive.html 2>/dev/null | head -1 | sed 's/.*?v=//')
+  [ -z "$cur" ] && { warn "index.html / archive.html 里没找到 $asset 的 ?v=，跳过"; return 0; }
   new=$(python -c "
 import datetime,re,sys
 cur,mode=sys.argv[1],sys.argv[2]
@@ -146,17 +146,20 @@ else:
         print(today+'a')
 " "$cur" "$mode") || { warn "$asset 版本号计算失败，跳过"; return 0; }
   if [ "$DRY" -eq 1 ]; then
-    say "  ${C_DIM}[演练] $asset?v=$cur → $new（未写入）${C_RESET}"
+    say "  ${C_DIM}[演练] $asset?v=$cur → $new（index.html + archive.html，未写入）${C_RESET}"
     return 0
   fi
-  python - "$asset" "$cur" "$new" <<'PY' >/dev/null
-import re,sys
-asset,cur,new=sys.argv[1],sys.argv[2],sys.argv[3]
-s=open('index.html',encoding='utf-8',newline='').read()
-s2=re.sub(re.escape(asset)+r'\?v='+re.escape(cur),asset+'?v='+new,s,count=1)
-if s2!=s: open('index.html','w',encoding='utf-8',newline='').write(s2)
+  python - "$asset" "$new" <<'PY' >/dev/null
+import re,sys,os
+asset,new=sys.argv[1],sys.argv[2]
+pat=re.escape(asset)+r'\?v=[A-Za-z0-9]+'
+for p in ('index.html','archive.html'):
+    if not os.path.exists(p): continue
+    s=open(p,encoding='utf-8',newline='').read()
+    s2=re.sub(pat,asset+'?v='+new,s)
+    if s2!=s: open(p,'w',encoding='utf-8',newline='').write(s2)
 PY
-  ok "$asset?v=$cur → $new"
+  ok "$asset?v=$cur → $new（index.html / archive.html 已同步）"
 }
 
 BUMPED=0
