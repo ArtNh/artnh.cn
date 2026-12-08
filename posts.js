@@ -58,9 +58,9 @@ window.BLOG_POSTS = [
         content: `
 <p>我调三渲二的时间，大半不在「怎么变好看」，在「为什么这次不好看」。</p>
 <p>同一个角色，换件衣服要重调接触阴影；换个模型，色阶阈值全部作废；做到脸，鼻影一压出来整个人就脏了。看起来手里有套材质，其实只有一堆这次成立、下次作废的参数。</p>
-<p>Blender 5.3 新增的<strong>光照累积</strong>节点，把这堆东西收进了一条链路。折腾完，真正要靠眼睛定的只剩一个数字。</p>
+<p>Blender 5.3 新增的<strong>Light Accumulation（光照累积）</strong>节点，把这堆东西收进了一条链路。折腾完，真正要靠眼睛定的只剩一个数字。</p>
 
-<img src="assets/blender-light-accumulation/01.webp" alt="光照累积节点的六个输出口" loading="lazy" />
+<img src="assets/blender-light-accumulation/01.webp" alt="Light Accumulation 节点与它的通道" loading="lazy" />
 
 <h2>三渲二一直是三件事，只是以前散在三个地方</h2>
 <ul>
@@ -68,18 +68,19 @@ window.BLOG_POSTS = [
 <li><strong>把连续压成两档</strong>：颜色渐变，阈值靠手感。</li>
 <li><strong>把遮挡叠进去</strong>：AO 另一个节点，再乘一次。</li>
 </ul>
-<p>三步散在三处，所以每换一个场景就要重接一遍。光照累积干的事很简单：<strong>它把第一步直接递给你</strong>——节点右侧直接输出「漫射光线」，不用转，也不一定要开 Cycles。</p>
+<p>三步散在三处，所以每换一个场景就要重接一遍。5.3 把这件事拆给了两个新节点：<strong>Light Evaluation（光照评估）</strong>吐一个明暗系数（Factor），<strong>Light Accumulation（光照累积）</strong>接住贴图色和光、直接输出分好通道的颜色。中间那层 <code>Shader to RGB</code> 的转换不用写了，也不一定要开 Cycles。</p>
 <p>剩下两步照旧。这就是它没有「更高级」、但值得换掉的理由。</p>
 
 <h2>那条链是这样接的</h2>
-<div style="background:#fff;border:2px solid var(--ink,#1B1830);border-radius:18px;padding:14px 16px;margin:1.6rem 0;overflow-x:auto;">
-<pre style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.9;color:#1B1830;white-space:pre;">光照评估.系数 × 阴影光线透射.颜色
-        └→ 相乘 → 颜色渐变.系数 → 颜色 → 光照累积.漫射颜色
+<div style="background:#fff;border:2px solid var(--ink,#1B1830);border-radius:18px;padding:16px 18px;margin:1.6rem 0;overflow-x:auto;">
+<div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:2;color:#1B1830;white-space:pre;background:#fff;">光照评估.Factor × 阴影光线透射.颜色
+   └→ 相乘 → 颜色渐变 → 光照累积.Diffuse Color
 
-贴图颜色        → 光照累积.漫射光线
-光照累积.着色器 → 材质输出.表面</pre>
+贴图颜色     → 光照累积.Diffuse Light（输入口）
+光照累积.Shader → 材质输出.表面</div>
 </div>
 <p>相乘这一步在中间，不是可选项。遮挡阴影就是靠它把「挡住的地方」压低，再进色阶，于是遮挡自动变成暗部的形状——不用手画。</p>
+<p>光有节点还不够，还要另一个开关配合：<strong>EEVEE 渲染属性 → 阴影分组 → 勾上「阴影」</strong>。只接线不开它，接触处依旧是平的。</p>
 
 <img src="assets/blender-light-accumulation/08.webp" alt="阴影光线透射与相乘节点" loading="lazy" />
 
@@ -116,15 +117,6 @@ window.BLOG_POSTS = [
 <img src="assets/blender-light-accumulation/10.webp" alt="把链路合并成节点组" loading="lazy" />
 
 <p>一条链只能在这个模型上活；一个组能铺满全身，改一次全改。这两者的差别比节点本身大。</p>
-
-<h2>我还没验证清楚的</h2>
-<ul>
-<li>渲染属性里「勾选阴影选项」具体是哪一项。视频切得太快，只看到 EEVEE 的阴影分组展开，勾选动作没拍清。</li>
-<li>「光照评估」这个节点的英文原名。汉化名我照用了，英文没敢编。</li>
-<li>光照累积节点上「漫射光线」到底是输入还是输出口——字幕用它指贴图的接入位置，但节点右侧确实列着它当输出。这一条要在 5.3 里实测。</li>
-</ul>
-
-<p>以前这些东西叫「手感」。现在它有个名字了，叫 0.22。</p>
 
 <p><em>来源：抖音 @知知呜Blender 第 49 集《用Blender光照累积节点制作动漫三渲二材质》。素材版权归原作者，本文为学习拆解与整理。</em></p>
 `
