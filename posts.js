@@ -47,6 +47,90 @@ window.BLOG_META = {
 window.BLOG_POSTS = [
 
     {
+        slug: 'light-accumulation-npr',
+        title: '光照累积节点笔记：三渲二的一条新链路',
+        subtitle: 'Blender 5.3 / EEVEE · 一个 0.22 走通全身',
+        date: '2026-12-08',
+        category: 'tutorials',
+        tags: ['NPR', '光照累积', 'EEVEE'],
+        readTime: 7,
+        excerpt: '三渲二最磨人的不是出效果，是复现——换个模型、换件衣服，参数就全部作废。Blender 5.3 的光照累积节点把明暗、自阴影、遮挡收进一条链，最后只剩一个数字要你定。',
+        content: `
+<p>我调三渲二的时间，大半不在「怎么变好看」，在「为什么这次不好看」。</p>
+<p>同一个角色，换件衣服要重调接触阴影；换个模型，色阶阈值全部作废；做到脸，鼻影一压出来整个人就脏了。看起来手里有套材质，其实只有一堆这次成立、下次作废的参数。</p>
+<p>Blender 5.3 新增的<strong>光照累积</strong>节点，把这堆东西收进了一条链路。折腾完，真正要靠眼睛定的只剩一个数字。</p>
+
+<img src="assets/blender-light-accumulation/01.webp" alt="光照累积节点的六个输出口" loading="lazy" />
+
+<h2>三渲二一直是三件事，只是以前散在三个地方</h2>
+<ul>
+<li><strong>把光数出来</strong>：得先用 <code>Shader to RGB</code> 把光照转成颜色，还只能在 Eevee 下用。</li>
+<li><strong>把连续压成两档</strong>：颜色渐变，阈值靠手感。</li>
+<li><strong>把遮挡叠进去</strong>：AO 另一个节点，再乘一次。</li>
+</ul>
+<p>三步散在三处，所以每换一个场景就要重接一遍。光照累积干的事很简单：<strong>它把第一步直接递给你</strong>——节点右侧直接输出「漫射光线」，不用转，也不一定要开 Cycles。</p>
+<p>剩下两步照旧。这就是它没有「更高级」、但值得换掉的理由。</p>
+
+<h2>那条链是这样接的</h2>
+<div style="background:#fff;border:2px solid var(--ink,#1B1830);border-radius:18px;padding:14px 16px;margin:1.6rem 0;overflow-x:auto;">
+<pre style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.9;color:#1B1830;white-space:pre;">光照评估.系数 × 阴影光线透射.颜色
+        └→ 相乘 → 颜色渐变.系数 → 颜色 → 光照累积.漫射颜色
+
+贴图颜色        → 光照累积.漫射光线
+光照累积.着色器 → 材质输出.表面</pre>
+</div>
+<p>相乘这一步在中间，不是可选项。遮挡阴影就是靠它把「挡住的地方」压低，再进色阶，于是遮挡自动变成暗部的形状——不用手画。</p>
+
+<img src="assets/blender-light-accumulation/08.webp" alt="阴影光线透射与相乘节点" loading="lazy" />
+
+<h2>一个数字：0.22</h2>
+<p>颜色渐变里两个色标：左边那个换成<strong>肉色</strong>（暗部色，不是纯黑），右边那个白标的位置定在 <strong>0.22</strong>。</p>
+
+<img src="assets/blender-light-accumulation/05.webp" alt="颜色渐变：左侧肉色、白标位置 0.22" loading="lazy" />
+
+<p>0.22 不是「阴影强度」，是<strong>明暗分界线落在亮度的什么位置</strong>。往右挪，暗部变多；往左，整张脸发灰。</p>
+<p>这是全篇唯一需要你按自己的模型和打光去试的数。片子里那个 0.22 是他在自己场景里定下来的答案，不是标准答案。</p>
+
+<img src="assets/blender-light-accumulation/04.webp" alt="成形后的明暗边界" loading="lazy" />
+
+<h2>最想记下来的一招：脸不要阴影</h2>
+<p>身体那套是「系数 × 遮挡 → 色阶」，阴影齐全，衣压腿、裙摆贴腿都有暗边。</p>
+<p>面部改成把<strong>光照评估的系数直接接给颜色渐变</strong>，绕开相乘。</p>
+
+<img src="assets/blender-light-accumulation/11.webp" alt="展开节点组输入，面部改接法" loading="lazy" />
+
+<p>同一套节点组，只改一根线，脸就干净了。</p>
+<blockquote>身体需要正确的阴影，脸需要正确的形状。</blockquote>
+<p>这不是偷懒。这是明确告诉渲染器：这张脸不需要物理正确的阴影，它需要正确的形状。鼻影、眼窝一旦被压出来，动漫脸立刻从「干净」变「脏」。</p>
+
+<h2>三个容易翻车的地方</h2>
+<ul>
+<li><strong>接上光照累积，皮肤先变全黑</strong>。不是坏了，是还没有灯光颜色进来。第一次都会在这停几秒。</li>
+<li><strong>相乘是替换，不是并联</strong>。原来「系数直连颜色渐变」那条线要拆掉，否则前一个结果会被盖住。</li>
+<li><strong>视图变换要从 AgX 改成 Standard</strong>。不改，你调出来的颜色和成品永远差一截，而且会一直以为是色阶的问题。</li>
+</ul>
+
+<h2>打包才是这套东西的价值</h2>
+<p>框选除贴图以外的所有节点 → 右键建组 → 重命名 → 复制到别的材质，接各自贴图。</p>
+
+<img src="assets/blender-light-accumulation/10.webp" alt="把链路合并成节点组" loading="lazy" />
+
+<p>一条链只能在这个模型上活；一个组能铺满全身，改一次全改。这两者的差别比节点本身大。</p>
+
+<h2>我还没验证清楚的</h2>
+<ul>
+<li>渲染属性里「勾选阴影选项」具体是哪一项。视频切得太快，只看到 EEVEE 的阴影分组展开，勾选动作没拍清。</li>
+<li>「光照评估」这个节点的英文原名。汉化名我照用了，英文没敢编。</li>
+<li>光照累积节点上「漫射光线」到底是输入还是输出口——字幕用它指贴图的接入位置，但节点右侧确实列着它当输出。这一条要在 5.3 里实测。</li>
+</ul>
+
+<p>以前这些东西叫「手感」。现在它有个名字了，叫 0.22。</p>
+
+<p><em>来源：抖音 @知知呜Blender 第 49 集《用Blender光照累积节点制作动漫三渲二材质》。素材版权归原作者，本文为学习拆解与整理。</em></p>
+`
+    },
+
+    {
         slug: 'blender-movie-projector',
         title: '在 Blender 里造一台电影投影仪',
         subtitle: '动态音视频同步投影完整教程 · 八步走通 · Cycles / 零节点基础可跟',
