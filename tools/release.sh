@@ -198,79 +198,11 @@ git add -A || die "git add 失败"
 git commit -q -m "$COMMIT_MSG" || die "git commit 失败"
 ok "已提交 $(git rev-parse --short HEAD)"
 
-# ---------- 4. 推送（三通道） ----------
+# ---------- 4. 推送（GitHub Git Data API，二进制安全） ----------
 step "4/5 推送到 GitHub"
-PUSH_LOG=$(mktemp 2>/dev/null || echo "/tmp/artnh_push.log")
-
-if git push origin "$BRANCH" >"$PUSH_LOG" 2>&1; then
-  ok "通道一 git push 成功"
-else
-  warn "通道一失败，错误摘要："
-  grep -iE 'error|fatal|rejected|502|eof|RPC failed' "$PUSH_LOG" | head -5 | sed 's/^/    /'
-
-  if grep -qiE 'non-fast-forward|rejected|fetch first' "$PUSH_LOG"; then
-    die "远程有新提交。先跑：git pull --rebase origin $BRANCH 再重新发布"
-  fi
-
-  say "  → 通道二：切 HTTP/1.1 + OpenSSL 重试"
-  if git -c http.version=HTTP/1.1 -c http.sslBackend=openssl push origin "$BRANCH" >"$PUSH_LOG" 2>&1; then
-    ok "通道二成功"
-  elif [ -n "${GH_TOKEN:-}" ]; then
-    say "  → 通道三：GitHub Git Data API（分包上传，绕开大 POST）"
-    B="https://api.github.com/repos/$REPO"
-    AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
-    jget() { python -c "import sys,json;d=json.load(sys.stdin);print(eval('d'+sys.argv[1]))" "$1"; }
-
-    HEAD_SHA=$(curl -s -m 20 "${AUTH[@]}" "$B/git/ref/heads/$BRANCH" | jget "['object']['sha']")
-    [ -n "$HEAD_SHA" ] || die "API 通道也连不上（拿不到远程 HEAD）"
-    BASE_TREE=$(curl -s -m 20 "${AUTH[@]}" "$B/git/commits/$HEAD_SHA" | jget "['tree']['sha']")
-    [ -n "$BASE_TREE" ] || die "API 通道拿不到 base tree"
-
-    ENTRIES=""; API_FAIL=0
-    while read -r st path; do
-      [ -z "${path:-}" ] && continue
-      if [ "$st" = "D" ]; then
-        warn "API 通道不支持删除文件（$path），请改用 SSH 或网页端"
-        API_FAIL=1; break
-      fi
-      BLOB=$(python -c "
-import json,sys
-p=sys.argv[1]
-print(json.dumps({'content':open(p,encoding='utf-8',errors='surrogateescape').read(),'encoding':'utf-8'}))
-" "$path" | curl -s -m 30 -X POST "${AUTH[@]}" "$B/git/blobs" -d @- | jget "['sha']")
-      [ -n "$BLOB" ] || { API_FAIL=1; break; }
-      ENTRIES="${ENTRIES}{\"path\":\"$path\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"$BLOB\"},"
-    done < <(git diff --name-status "HEAD~1" "HEAD")
-
-    if [ "$API_FAIL" -eq 0 ] && [ -n "$ENTRIES" ]; then
-      ENTRIES="${ENTRIES%,}"
-      TREE_SHA=$(curl -s -m 30 -X POST "${AUTH[@]}" "$B/git/trees" \
-        -d "{\"base_tree\":\"$BASE_TREE\",\"tree\":[$ENTRIES]}" | jget "['sha']")
-      MSG_JSON=$(printf '%s' "$COMMIT_MSG" | python -c "import sys,json;print(json.dumps(sys.stdin.read()))")
-      NEW_COMMIT=$(curl -s -m 30 -X POST "${AUTH[@]}" "$B/git/commits" \
-        -d "{\"message\":$MSG_JSON,\"tree\":\"$TREE_SHA\",\"parents\":[\"$HEAD_SHA\"]}" | jget "['sha']")
-      PATCHED=$(curl -s -m 30 -X PATCH "${AUTH[@]}" "$B/git/refs/heads/$BRANCH" \
-        -d "{\"sha\":\"$NEW_COMMIT\",\"force\":false}" | jget "['object']['sha']")
-      if [ "$PATCHED" = "$NEW_COMMIT" ]; then
-        ok "通道三成功（commit ${NEW_COMMIT:0:7}）"
-        git fetch origin "$BRANCH" --quiet && git reset --soft "origin/$BRANCH"
-        ok "本地已与远程对齐"
-      else
-        die "API 通道提交失败，请打开 PUSH_GUIDE.md 按手册手动处理"
-      fi
-    else
-      die "API 通道准备失败，请打开 PUSH_GUIDE.md 按手册手动处理"
-    fi
-  else
-    say ""
-    warn "三条通道都不通。可选："
-    say "    1) 设置 GH_TOKEN 环境变量后重跑（走 API 分包上传）"
-    say "    2) 用 SSH 远端：git remote set-url origin git@github.com:$REPO.git 再推"
-    say "    3) 打开 PUSH_GUIDE.md 第八节手动处理"
-    die "推送未完成（本地提交 $COMMIT_MSG 已保留，解决网络后直接 git push origin $BRANCH）"
-  fi
+if ! python tools/publish_api.py "$COMMIT_MSG"; then
+  die "推送未完成（本地提交已保留：$(git rev-parse --short HEAD)）"
 fi
-rm -f "$PUSH_LOG" 2>/dev/null
 
 # ---------- 5. 线上验证 ----------
 if [ "$VERIFY" -eq 0 ]; then
@@ -279,6 +211,11 @@ if [ "$VERIFY" -eq 0 ]; then
 fi
 
 step "5/5 等 Vercel 发布并验证线上"
+PAGE_CHANGED=$(git diff --name-only HEAD~1 HEAD -- '*.html' '*.css' 'posts.js' ':!tools' 2>/dev/null | head -1)
+if [ -z "$PAGE_CHANGED" ]; then
+  ok "本次未改动页面资源（仅工具 / 配置），无需等待构建"
+  exit 0
+fi
 LOCAL_VER=$(grep -oE 'posts.js\?v=[A-Za-z0-9]+' index.html | head -1)
 say "  本地标记：$LOCAL_VER（Vercel 构建通常 30~60 秒）"
 
